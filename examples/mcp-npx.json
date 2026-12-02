@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "win11-sandbox-agent": {
+      "command": "npx",
+      "args": ["-y", "win11-sandbox-agent"]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+    "name":  "@win11-sandbox-agent/mcp",
+    "version":  "3.2.0",
+    "description":  "Win11 Sandbox MCP server (Node port): 19 sandbox tools over stdio. Run with npx, no Python required.",
+    "keywords":  [
+                     "mcp",
+                     "model-context-protocol",
+                     "windows",
+                     "sandbox",
+                     "automation",
+                     "powershell",
+                     "npx"
+                 ],
+    "license":  "MIT",
+    "type":  "module",
+    "bin":  {
+                "win11-sandbox-agent":  "bin/cli.js"
+            },
+    "main":  "src/server.js",
+    "exports":  {
+                    ".":  "./src/server.js"
+                },
+    "files":  [
+                  "bin",
+                  "src",
+                  "README.md"
+              ],
+    "engines":  {
+                    "node":  "\u003e=18"
+                },
+    "os":  [
+               "win32"
+           ],
+    "dependencies":  {
+                         "@modelcontextprotocol/sdk":  "^1.32.2",
+                         "iconv-lite":  "^0.7.3",
+                         "zod":  "^3.25.76"
+                     },
+    "publishConfig":  {
+                          "access":  "public"
+                      },
+    "scripts":  {
+                    "start":  "node bin/cli.js",
+                    "start:http":  "node bin/cli.js --http --port 3200",
+                    "selftest":  "node scripts/selftest.mjs",
+                    "test:http":  "node scripts/test-http.mjs"
+                }
+}
