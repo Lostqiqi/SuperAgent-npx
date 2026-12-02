@@ -1,10 +1,9 @@
-# Win11 Sandbox MCP Server (Node / npx build)
+# Win11 Sandbox MCP Server (Node build)
 
 > English documentation | [中文文档](README.md)
 
 | Field | Value |
 | --- | --- |
-| npm package | `@win11-sandbox-agent/mcp` |
 | Binary name | `win11-sandbox-agent` |
 | Version | `3.2.0` |
 | MCP `serverInfo.name` | `Win11 Sandbox Internal Agent` |
@@ -13,7 +12,7 @@
 | Requirements | Windows only (`"os": ["win32"]`), Node.js >= 18 |
 | License | MIT |
 
-This project ports the **19 sandbox tools** from the Python original `agent_mcp_v1.py` (FastMCP) to Node.js, exposing them as a standard MCP server that can be launched with `npx` with **no Python dependency**.
+This project ports the **19 sandbox tools** from the Python original `agent_mcp_v1.py` (FastMCP) to Node.js, exposing them as a standard MCP server with **no Python dependency**.
 
 The port targets exact parity with the Python original in **tool names, input parameters, default values, and return strings**; see [§12](#12-differences-vs-the-python-build) for the delta. This is a from-scratch implementation containing **no remote download, auto-start, callback, or credential-exfiltration code**.
 
@@ -75,10 +74,7 @@ The server-level `instructions` string visible to clients:
 ## 3. Install and run
 
 ```bash
-# Run from npm without installing (uses the npm package name)
-npx -y @win11-sandbox-agent/mcp
-
-# Run straight from a local directory (works before publishing too)
+# Run straight from a local directory (not published to npm)
 npx -y E:\Project\SuperAgent_npx
 
 # Run inside the project
@@ -86,8 +82,6 @@ npm install
 npm start            # stdio
 npm run start:http   # switch to HTTP on 127.0.0.1:3200
 ```
-
-> Note: `@win11-sandbox-agent/mcp` is the **npm package name** used by `npx` to fetch the package; `win11-sandbox-agent` is the **bin name** used once the package is installed globally. Examples in this repository show both forms — pick whichever matches your distribution method.
 
 The startup banner is always written to **stderr**:
 
@@ -103,33 +97,7 @@ stdout carries JSON-RPC only. Never write logs to stdout, or the protocol stream
 
 `mcpServers` blocks for Claude Desktop / Cursor / Cherry Studio and similar clients:
 
-**① npx (published)**
-
-```json
-{
-  "mcpServers": {
-    "win11-sandbox-agent": {
-      "command": "npx",
-      "args": ["-y", "@win11-sandbox-agent/mcp"]
-    }
-  }
-}
-```
-
-**② When a client on Windows cannot resolve `npx` (command not found / does not resolve `.cmd`), wrap it in cmd**
-
-```json
-{
-  "mcpServers": {
-    "win11-sandbox-agent": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@win11-sandbox-agent/mcp"]
-    }
-  }
-}
-```
-
-**③ Unpublished — point at the local directory**
+**① Straight from the local directory (not published to npm, recommended)**
 
 ```json
 {
@@ -142,9 +110,22 @@ stdout carries JSON-RPC only. Never write logs to stdout, or the protocol stream
 }
 ```
 
-Ready-made files live in `examples/`: `mcp-npx.json`, `mcp-npx-windows-cmd.json`, `mcp-local-dir.json`.
+**② When a client on Windows cannot resolve `npx` (command not found / does not resolve `.cmd`), wrap it in cmd**
 
-**④ Streamable HTTP (long-lived, shared across clients)**
+```json
+{
+  "mcpServers": {
+    "win11-sandbox-agent": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "E:\\Project\\SuperAgent_npx"]
+    }
+  }
+}
+```
+
+Ready-made files live in `examples/`: `mcp-local-dir.json`.
+
+**③ Streamable HTTP (long-lived, shared across clients)**
 
 ```jsonc
 // Claude Desktop: type is streamableHttp

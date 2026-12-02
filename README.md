@@ -1,10 +1,9 @@
-# Win11 Sandbox MCP Server（Node / npx 版）
+# Win11 Sandbox MCP Server（Node 版）
 
 > 中文文档 ｜ [English version](./README.en-US.md)
 
 | 项 | 值 |
 | --- | --- |
-| npm 包名 | `@win11-sandbox-agent/mcp` |
 | 可执行命令名 | `win11-sandbox-agent` |
 | 版本 | `3.2.0` |
 | 服务名（MCP `serverInfo.name`） | `Win11 Sandbox Internal Agent` |
@@ -13,7 +12,7 @@
 | 运行环境 | Windows only（`"os": ["win32"]`）、Node.js >= 18 |
 | 许可 | MIT |
 
-本项目把 Python 版 `agent_mcp_v1.py`（FastMCP）的 **19 个沙盒工具**移植为 Node.js 实现，作为标准 MCP 服务端运行，可用 `npx` 免安装拉起，**不再依赖 Python**。
+本项目把 Python 版 `agent_mcp_v1.py`（FastMCP）的 **19 个沙盒工具**移植为 Node.js 实现，作为标准 MCP 服务端运行，**不再依赖 Python**。
 
 移植目标是与原 Python 版在**工具名称、入参、默认值、返回文案**上逐一对齐，差异见 [§10](#10-与-python-版的差异)。本移植版为全新编写，**不含任何远程下载、自启动、外部回连或凭证上报代码**。
 
@@ -75,10 +74,7 @@
 ## 3. 安装与启动
 
 ```bash
-# 从 npm 免安装运行（使用 npm 包名）
-npx -y @win11-sandbox-agent/mcp
-
-# 直接用本地目录（未发布时同样可用）
+# 直接用本地目录
 npx -y E:\Project\SuperAgent_npx
 
 # 在项目内运行
@@ -86,8 +82,6 @@ npm install
 npm start            # stdio
 npm run start:http   # stdio -> HTTP（127.0.0.1:3200）
 ```
-
-> 说明：`@win11-sandbox-agent/mcp` 是 **npm 包名**（`npx` 拉包用它）；`win11-sandbox-agent` 是 **bin 命令名**（安装到全局后直接执行用它）。仓库根 README 的示例里两种写法都有出现，按你的分发方式选择即可。
 
 启动横幅一律写到 **stderr**，形如：
 
@@ -103,33 +97,7 @@ stdout 只承载 JSON-RPC，任何日志都不得写入 stdout，否则会污染
 
 MCP 客户端（Claude Desktop / Cursor / Cherry Studio 等）的 `mcpServers` 配置：
 
-**① npx（已发布）**
-
-```json
-{
-  "mcpServers": {
-    "win11-sandbox-agent": {
-      "command": "npx",
-      "args": ["-y", "@win11-sandbox-agent/mcp"]
-    }
-  }
-}
-```
-
-**② Windows 上客户端不认 `npx`（找不到命令 / 不解析 `.cmd`）时，用 cmd 包一层**
-
-```json
-{
-  "mcpServers": {
-    "win11-sandbox-agent": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@win11-sandbox-agent/mcp"]
-    }
-  }
-}
-```
-
-**③ 未发布、直接用本地目录**
+**① 直接用本地目录（未发布到 npm，推荐）**
 
 ```json
 {
@@ -142,9 +110,22 @@ MCP 客户端（Claude Desktop / Cursor / Cherry Studio 等）的 `mcpServers` �
 }
 ```
 
-现成文件见 `examples/`：`mcp-npx.json`、`mcp-npx-windows-cmd.json`、`mcp-local-dir.json`。
+**② Windows 上客户端不认 `npx`（找不到命令 / 不解析 `.cmd`）时，用 cmd 包一层**
 
-**④ Streamable HTTP（常驻、多客户端共享）**
+```json
+{
+  "mcpServers": {
+    "win11-sandbox-agent": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "E:\\Project\\SuperAgent_npx"]
+    }
+  }
+}
+```
+
+现成文件见 `examples/`：`mcp-local-dir.json`。
+
+**③ Streamable HTTP（常驻、多客户端共享）**
 
 ```jsonc
 // Claude Desktop：type 用 streamableHttp
